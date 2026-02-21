@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Teacher Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: white;
+}
+
+.container {
+    padding: 30px;
+}
+
+h2 {
+    text-align: center;
+}
+
+.card {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 10px;
+    text-align: center;
+    background: rgba(255,255,255,0.1);
+}
+
+th {
+    background: rgba(0,0,0,0.3);
+}
+
+input[type="number"] {
+    width: 60px;
+    padding: 5px;
+    border-radius: 6px;
+    border: none;
+}
+
+button {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    background: #00c6ff;
+    color: white;
+}
+
+button:hover {
+    background: #0096c7;
+}
+
+.summary-box {
+    font-size: 13px;
+    max-width: 250px;
+    overflow-wrap: break-word;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Teacher Dashboard</h2>
+
+<div class="card">
+    <h3>Evaluated Answer Sheets</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Subject</th>
+                <th>Question</th>
+                <th>Score</th>
+                <th>Summary</th>
+                <th>Update</th>
+            </tr>
+        </thead>
+        <tbody id="resultTable"></tbody>
+    </table>
+
+</div>
+
+</div>
+
+<script>
+
+const BASE_URL = "http://127.0.0.1:5000";
+
+// ⚠️ After login, store teacher_id in localStorage
+const teacher_id = localStorage.getItem("teacher_id");
+
+if (!teacher_id) {
+    alert("Please login first");
+    window.location.href = "teacher_login.html";
+}
+
+// ===========================
+// LOAD RESULTS
+// ===========================
+
+async function loadResults() {
+
+    const response = await fetch(BASE_URL + "/teacher/results/" + teacher_id);
+    const data = await response.json();
+
+    const table = document.getElementById("resultTable");
+    table.innerHTML = "";
+
+    if (data.success && data.results.length > 0) {
+
+        data.results.forEach(r => {
+
+            table.innerHTML += `
+            <tr>
+                <td>${r.student_id}</td>
+                <td>${r.subject}</td>
+                <td>${r.question_no}</td>
+                <td>
+                    <input type="number" 
+                           id="score_${r.result_id}" 
+                           value="${r.score}" 
+                           min="0" max="10">
+                </td>
+                <td class="summary-box">${r.summary}</td>
+                <td>
+                    <button onclick="updateScore(${r.result_id})">
+                        Save
+                    </button>
+                </td>
+            </tr>
+            `;
+        });
+
+    } else {
+        table.innerHTML = `
+            <tr>
+                <td colspan="6">No Evaluated Sheets Found</td>
+            </tr>
+        `;
+    }
+}
+
+// ===========================
+// UPDATE SCORE
+// ===========================
+
+async function updateScore(result_id) {
+
+    const new_score = document.getElementById("score_" + result_id).value;
+
+    if (new_score === "") {
+        alert("Score cannot be empty");
+        return;
+    }
+
+    const response = await fetch(BASE_URL + "/teacher/update-score", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            result_id: result_id,
+            new_score: new_score
+        })
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+        alert("Score Updated Successfully ✓");
+    } else {
+        alert("Update Failed");
+    }
+}
+
+// Load data when page opens
+loadResults();
+
+</script>
+
+</body>
+</html>

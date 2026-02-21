@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Forgot Password</title>
+</head>
+<body>
+
+<h2>Reset Password</h2>
+
+<input type="text" id="empid" placeholder="Enter Username">
+<input type="text" id="mobile" placeholder="Enter Mobile Number">
+<input type="password" id="newpass" placeholder="New Password">
+
+<button onclick="reset()">Change Password</button>
+
+<script>
+const BASE_URL = "http://127.0.0.1:5000";
+
+async function reset(){
+
+    const username = document.getElementById("empid").value;
+    const mobile = document.getElementById("mobile").value;
+    const newpass = document.getElementById("newpass").value;
+
+    const res = await fetch(BASE_URL + "/admin/reset-password",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({username,mobile,newpass})
+    });
+
+    const data = await res.json();
+
+    if(data.success){
+        alert("Password Updated Successfully");
+        window.location.href = "admin_login.html";
+    }else{
+        alert(data.message);
+    }
+}
+</script>
+
+</body>
+</html>

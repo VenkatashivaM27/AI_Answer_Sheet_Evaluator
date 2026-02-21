@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+
+    <meta charset="UTF-8">
+    <title>Login - AI Answer Sheet Evaluator</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/animations/animations.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            overflow: hidden;
+        }
+
+        .login-container {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            width: 350px;
+            color: white;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #00c6ff;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .links a {
+            color: #00c6ff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        .role-select {
+            margin-bottom: 15px;
+        }
+
+        .role-select select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px);} 
+            to { opacity: 1; transform: translateY(0);} 
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+
+    <h2>Login</h2>
+
+    <div class="role-select">
+        <select id="role">
+            <option value="admin">Admin Login</option>
+            <option value="teacher">Teacher Login (OTP)</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="username" placeholder="Enter Username or Mobile Number">
+    </div>
+
+    <div class="input-group" id="password-group">
+        <input type="password" id="password" placeholder="Enter Password">
+    </div>
+
+    <div class="input-group" id="otp-group" style="display:none;">
+        <input type="text" id="otp" placeholder="Enter OTP">
+    </div>
+
+    <button onclick="loginUser(this)">Login</button>
+
+    <div class="links">
+        <a href="#" onclick="forgotPassword()">Forgot Password?</a><br>
+        <a href="register.html">Register as Teacher</a>
+    </div>
+
+</div>
+
+<script>
+
+    const roleSelect = document.getElementById("role");
+    const passwordGroup = document.getElementById("password-group");
+    const otpGroup = document.getElementById("otp-group");
+
+    roleSelect.addEventListener("change", function() {
+        if (this.value === "teacher") {
+            passwordGroup.style.display = "none";
+            otpGroup.style.display = "block";
+        } else {
+            passwordGroup.style.display = "block";
+            otpGroup.style.display = "none";
+        }
+    });
+
+    function login() {
+        const role = document.getElementById("role").value;
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+        const otp = document.getElementById("otp").value;
+
+        if(role === "admin") {
+            alert("Admin login attempt: " + username);
+        } else {
+            alert("Teacher login with OTP: " + otp);
+        }
+    }
+
+    function forgotPassword() {
+        alert("Password reset OTP will be sent to registered email.");
+    }
+
+</script>
+<script>
+
+async function loginUser() {
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const response = await fetch("http://127.0.0.1:5000/login", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        credentials: "include",
+
+        body: JSON.stringify({
+            email: email,
+            password: password
+        })
+
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+
+        alert("Login successful");
+
+        if (data.role === "admin")
+            window.location.href = "dashboard_admin.html";
+
+        else if (data.role === "teacher")
+            window.location.href = "dashboard_teacher.html";
+
+    }
+
+    else {
+        alert(data.error);
+    }
+
+}
+
+</script>
+<script>
+
+function loginUser() {
+
+    const role = document.getElementById("role").value;
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    const otp = document.getElementById("otp").value;
+
+    fetch("http://127.0.0.1:5000/login", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            role: role,
+            username: username,
+            password: password,
+            otp: otp
+        })
+
+    })
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        if(data.success){
+
+            if(role === "admin"){
+                window.location.href = "dashboard_admin.html";
+            }
+
+            else if(role === "teacher"){
+                window.location.href = "dashboard_teacher.html";
+            }
+
+        }
+
+        else{
+            alert(data.message);
+        }
+
+    });
+
+}
+
+</script>
+<script src="assets/js/script.js"></script>
+
+</body>
+</html>

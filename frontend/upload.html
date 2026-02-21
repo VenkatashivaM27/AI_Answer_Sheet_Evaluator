@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Files - AI Answer Sheet Evaluator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .upload-container {
+            width: 500px;
+            padding: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            animation: fadeIn 0.7s ease;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .upload-box {
+            border: 2px dashed rgba(255,255,255,0.4);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        .upload-box:hover {
+            border-color: #00c6ff;
+            box-shadow: 0 0 15px #00c6ff;
+        }
+
+        input[type="file"] {
+            margin-top: 10px;
+            color: white;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #00c6ff;
+        }
+
+        .progress {
+            width: 100%;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 10px;
+            width: 0%;
+            background: #00c6ff;
+            border-radius: 10px;
+        }
+
+        @keyframes fadeIn {
+            from {opacity:0; transform: translateY(20px);} 
+            to {opacity:1; transform: translateY(0);} 
+        }
+
+    </style>
+
+</head>
+<body>
+
+<div class="upload-container">
+
+    <h2>Upload PDFs</h2>
+
+    <select id="uploadType">
+        <option value="question">Upload Question Paper</option>
+        <option value="answer">Upload Answer Sheet</option>
+    </select>
+
+
+    <div class="upload-box">
+
+        <p>Select PDF File</p>
+
+        <input type="file" id="fileInput" accept="application/pdf">
+
+    </div>
+
+
+    <button onclick="evaluateSheet(this)">Evaluate</button>
+
+
+
+    <div class="progress" id="progress">
+
+        <div class="progress-bar" id="progressBar"></div>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+function uploadFile() {
+
+    const file = document.getElementById("fileInput").files[0];
+
+    if (!file) {
+        alert("Please select a PDF file");
+        return;
+    }
+
+    const progress = document.getElementById("progress");
+    const bar = document.getElementById("progressBar");
+
+    progress.style.display = "block";
+
+    let width = 0;
+
+    const interval = setInterval(() => {
+
+        if (width >= 100) {
+
+            clearInterval(interval);
+            alert("File Uploaded Successfully");
+
+        } else {
+
+            width += 10;
+            bar.style.width = width + "%";
+
+        }
+
+    }, 200);
+
+}
+
+</script>
+<script>
+
+async function uploadFile() {
+
+    const file = document.getElementById("file").files[0];
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    const response = await fetch("http://127.0.0.1:5000/upload", {
+
+        method: "POST",
+
+        credentials: "include",
+
+        body: formData
+
+    });
+
+    const data = await response.json();
+
+    if (response.ok)
+        alert("Upload successful");
+
+    else
+        alert(data.error);
+
+}
+
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Dashboard</title>
+<style>
+body {
+    font-family:Arial;
+    background:#243B55;
+    color:white;
+    text-align:center;
+    padding-top:100px;
+}
+input {
+    padding:10px;
+    width:250px;
+}
+button {
+    padding:10px;
+    margin-left:10px;
+    background:#ff512f;
+    border:none;
+    color:white;
+}
+table {
+    margin:30px auto;
+    width:70%;
+    border-collapse:collapse;
+}
+th,td {
+    padding:10px;
+    background:rgba(255,255,255,0.1);
+}
+</style>
+</head>
+
+<body>
+
+<h2>Check Your Results</h2>
+
+<input type="text" id="studentId" placeholder="Enter Register Number">
+<button onclick="loadResults()">Search</button>
+
+<table>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Question No</th>
+<th>Score</th>
+<th>Summary</th>
+</tr>
+</thead>
+<tbody id="resultTable"></tbody>
+</table>
+
+<script>
+async function loadResults() {
+
+    const id = document.getElementById("studentId").value;
+
+    const res = await fetch("http://127.0.0.1:5000/evaluation/results/" + id);
+    const data = await res.json();
+
+    const table = document.getElementById("resultTable");
+    table.innerHTML = "";
+
+    if(data.results && data.results.length > 0){
+
+        data.results.forEach(r => {
+            table.innerHTML += `
+            <tr>
+                <td>${r.subject}</td>
+                <td>${r.question_no}</td>
+                <td>${r.score}</td>
+                <td>${r.summary}</td>
+            </tr>`;
+        });
+
+    } else {
+        table.innerHTML = `<tr><td colspan="4">No Results Found</td></tr>`;
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+</head>
+<body>
+
+<h2>Admin Dashboard</h2>
+<button onclick="logout()">Logout</button>
+
+<script>
+const BASE_URL = "http://127.0.0.1:5000";
+
+window.onload = async function() {
+
+    const res = await fetch(BASE_URL + "/admin/check-session", {
+        credentials: "include"
+    });
+
+    const data = await res.json();
+
+    if (!data.authenticated) {
+        window.location.href = "/admin-login";
+    }
+}
+
+async function logout() {
+    await fetch(BASE_URL + "/admin/logout", {
+        method: "POST",
+        credentials: "include"
+    });
+
+    window.location.href = "/admin-login";
+}
+</script>
+
+</body>
+</html>

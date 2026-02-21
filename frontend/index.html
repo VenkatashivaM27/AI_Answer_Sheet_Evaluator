@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Answer Sheet Evaluator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #141E30, #243B55);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 40px;
+}
+
+.card-container {
+    display: flex;
+    gap: 40px;
+}
+
+.card {
+    width: 220px;
+    padding: 30px;
+    border-radius: 15px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+    background: rgba(255,255,255,0.2);
+}
+
+.card h2 {
+    margin-top: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>AI Answer Sheet Evaluator</h1>
+
+    <div class="card-container">
+
+        <div class="card" onclick="goTo('admin_login.html')">
+            <h2>🛡 Admin</h2>
+            <p>Manage teachers & evaluation</p>
+        </div>
+
+        <div class="card" onclick="goTo('teacher_login.html')">
+            <h2>👨‍🏫 Teacher</h2>
+            <p>Review & edit results</p>
+        </div>
+
+        <div class="card" onclick="goTo('student_dashboard.html')">
+            <h2>🎓 Student</h2>
+            <p>Check your results</p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function goTo(page) {
+    window.location.href = page;
+}
+</script>
+
+</body>
+</html>
